@@ -37,11 +37,25 @@ export const db = new PracticeDatabase();
 
 export class DexieReviewRepository implements ReviewRepository {
   async getActiveReview() {
-    return db.activeReviews.get("active");
+    return (await db.activeReviews.get("active")) ?? null;
   }
 
   async saveActiveReview(review: ActiveReview) {
     await db.activeReviews.put(review);
+  }
+
+  async updateActiveReview(review: ActiveReview) {
+    await db.transaction("rw", db.activeReviews, async () => {
+      const current = await db.activeReviews.get(review.id);
+      if (
+        current &&
+        current.challengeId === review.challengeId &&
+        current.challengeVersion === review.challengeVersion &&
+        current.startedAt === review.startedAt
+      ) {
+        await db.activeReviews.put(review);
+      }
+    });
   }
 
   async abandonActiveReview() {

@@ -155,7 +155,7 @@ export function TutorialPage() {
             </div>
           </Card>
 
-          <Card className="overflow-hidden">
+          <Card className="min-w-0 overflow-hidden">
             <div className="flex items-center justify-between border-b border-line p-4">
               <div className="flex items-center gap-2">
                 <FileCode2 size={17} className="text-primary" />
@@ -179,7 +179,10 @@ export function TutorialPage() {
                 ))}
               </div>
             </div>
-            <div className="grid min-h-[520px] bg-[#0b1020] font-mono text-sm md:grid-cols-2">
+            <div
+              data-testid="tutorial-code-area"
+              className="grid min-h-[520px] min-w-0 bg-[#0b1020] font-mono text-sm md:grid-cols-2"
+            >
               {view === "diff" ? (
                 <>
                   <CodePane label="Before" code={tutorialContent.before} />
@@ -358,7 +361,10 @@ function CodePane({
   onSelect?: () => void;
 }) {
   return (
-    <div className="border-r border-line">
+    <div
+      data-testid={`tutorial-code-pane-${label.toLowerCase().replaceAll(" ", "-")}`}
+      className="min-w-0 overflow-x-auto border-r border-line"
+    >
       <div className="border-b border-line px-4 py-2 text-xs uppercase text-muted">{label}</div>
       <div className="py-3">
         {code.split("\n").map((line, index) => (

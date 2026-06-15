@@ -64,13 +64,22 @@ export function useReviewActions() {
       mutationFn: (review: ActiveReview) => repository.saveActiveReview(review),
       onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.active })
     }),
+    updateActive: useMutation({
+      mutationFn: (review: ActiveReview) => repository.updateActiveReview(review)
+    }),
     abandon: useMutation({
       mutationFn: () => repository.abandonActiveReview(),
-      onSuccess: invalidate
+      onSuccess: async () => {
+        client.setQueryData(queryKeys.active, null);
+        await invalidate();
+      }
     }),
     submit: useMutation({
       mutationFn: (result: ReviewResult) => repository.submitReview(result),
-      onSuccess: invalidate
+      onSuccess: async () => {
+        client.setQueryData(queryKeys.active, null);
+        await invalidate();
+      }
     }),
     archive: useMutation({
       mutationFn: ({ id, archived }: { id: string; archived: boolean }) =>

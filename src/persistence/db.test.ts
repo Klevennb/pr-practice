@@ -33,8 +33,34 @@ describe("DexieReviewRepository", () => {
     const result = gradeReview(review, challenge, now);
     await repository.submitReview(result);
 
-    expect(await repository.getActiveReview()).toBeUndefined();
+    expect(await repository.getActiveReview()).toBeNull();
     expect(await repository.getResult(result.id)).toEqual(result);
+  });
+
+  it("does not let a stale autosave recreate a terminal review", async () => {
+    const challenge = challenges[1]!;
+    const now = "2026-06-13T00:00:00.000Z";
+    const review: ActiveReview = {
+      id: "active",
+      challengeId: challenge.id,
+      challengeVersion: challenge.version,
+      scope: ["Correctness"],
+      findings: [],
+      hintLevels: {},
+      selectedFilePath: challenge.files[0]!.path,
+      view: "diff",
+      startedAt: now,
+      updatedAt: now
+    };
+
+    await repository.saveActiveReview(review);
+    await repository.abandonActiveReview();
+    await repository.updateActiveReview({
+      ...review,
+      updatedAt: "2026-06-13T00:00:01.000Z"
+    });
+
+    expect(await repository.getActiveReview()).toBeNull();
   });
 
   it("archives without deleting a result", async () => {

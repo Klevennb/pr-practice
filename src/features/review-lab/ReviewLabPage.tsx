@@ -13,7 +13,7 @@ import {
   Trash2,
   X
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useActiveReview, useReviewActions } from "../../app/queries";
 import { Badge, Button, Loading } from "../../components/ui";
@@ -65,7 +65,8 @@ function ReviewWorkspace({
   const [editingId, setEditingId] = useState<string>();
   const [message, setMessage] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
-  const { saveActive, submit, abandon } = useReviewActions();
+  const { updateActive, submit, abandon } = useReviewActions();
+  const terminalActionRef = useRef(false);
   const navigate = useNavigate();
   const file = challenge.files.find((item) => item.path === review.selectedFilePath)!;
   const inScopeIssues = useMemo(
@@ -75,7 +76,9 @@ function ReviewWorkspace({
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      saveActive.mutate(review);
+      if (!terminalActionRef.current) {
+        updateActive.mutate(review);
+      }
     }, 250);
     return () => window.clearTimeout(timer);
   }, [review]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -164,12 +167,15 @@ function ReviewWorkspace({
   };
 
   const submitReview = async () => {
+    terminalActionRef.current = true;
     setSubmitting(true);
     try {
-      await saveActive.mutateAsync(review);
       const result = gradeReview(review, challenge);
       await submit.mutateAsync(result);
       navigate(`/results/${result.id}`);
+    } catch (error) {
+      terminalActionRef.current = false;
+      throw error;
     } finally {
       setSubmitting(false);
     }
@@ -249,8 +255,14 @@ function ReviewWorkspace({
               className="w-full"
               onClick={async () => {
                 if (window.confirm("Abandon this review? It will not appear in history.")) {
-                  await abandon.mutateAsync();
-                  navigate("/challenges");
+                  terminalActionRef.current = true;
+                  try {
+                    await abandon.mutateAsync();
+                    navigate("/challenges");
+                  } catch (error) {
+                    terminalActionRef.current = false;
+                    throw error;
+                  }
                 }
               }}
             >

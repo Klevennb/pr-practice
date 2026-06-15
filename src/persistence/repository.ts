@@ -7,8 +7,9 @@ import type {
 } from "../domain/types";
 
 export interface ReviewRepository {
-  getActiveReview(): Promise<ActiveReview | undefined>;
+  getActiveReview(): Promise<ActiveReview | null>;
   saveActiveReview(review: ActiveReview): Promise<void>;
+  updateActiveReview(review: ActiveReview): Promise<void>;
   abandonActiveReview(): Promise<void>;
   submitReview(result: ReviewResult): Promise<void>;
   getResults(): Promise<ReviewResult[]>;

@@ -68,11 +68,12 @@ export function ReviewSetupPage() {
                   <Button onClick={() => navigate("/review")}>Resume</Button>
                   <Button
                     variant="danger"
+                    disabled={abandon.isPending}
                     onClick={async () => {
                       await abandon.mutateAsync();
                     }}
                   >
-                    Abandon review
+                    {abandon.isPending ? "Abandoning..." : "Abandon review"}
                   </Button>
                 </div>
               </div>
