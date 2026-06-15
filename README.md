@@ -161,8 +161,25 @@ reviews, progress, bookmarks, and settings.
 Because the app is local-first, browser data is not synchronized between
 devices or browser profiles.
 
+## Deployment
+
+The production deployment target is Cloudflare Pages Free using the generated
+`pages.dev` domain. The app is deployed as static assets and does not use Pages
+Functions, Workers, cloud storage, or other paid services.
+
+Cloudflare builds the project with:
+
+```bash
+npm run deploy:build
+```
+
+See the [Cloudflare Pages deployment plan](docs/CLOUDFLARE_PAGES_DEPLOYMENT.md)
+for dashboard configuration, branch controls, release checks, rollback rules,
+and zero-cost guardrails.
+
 ## Documentation
 
 - [Product context](CONTEXT.md)
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Client-only local-first ADR](docs/adr/0001-client-only-local-first-mvp.md)
+- [Free Cloudflare Pages hosting ADR](docs/adr/0002-free-static-cloudflare-pages-hosting.md)
