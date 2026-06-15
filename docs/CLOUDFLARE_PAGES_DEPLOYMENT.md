@@ -6,6 +6,8 @@ Deploy PR Review Practice as a public static site on Cloudflare Pages with zero
 recurring cost. Use the free `pages.dev` address and preserve the app's
 client-only, local-first architecture.
 
+Production URL: <https://pr-practice.pages.dev>
+
 Zero recurring cost is a hard constraint. If a free-plan limit is reached,
 deployments wait or are reduced rather than moving to a paid plan.
 
@@ -65,12 +67,14 @@ possible.
 ## Branch Deployment Controls
 
 - Deploy `main` to production.
-- Enable preview deployments for pull requests.
-- Disable automatic preview deployments for arbitrary branch pushes.
+- Disable automatic preview deployments for non-production branches.
+- Create a manual preview deployment when a pull request needs a hosted URL.
 - Do not add deploy hooks that can create unbounded builds.
 
-These controls preserve reviewable pull-request previews while protecting the
-Free plan's monthly build allowance.
+Cloudflare Pages controls previews by branch and cannot distinguish a pull
+request commit from an ordinary branch push. Automatic previews are therefore
+disabled to protect the Free plan's monthly build allowance. A manual Wrangler
+deployment can still target a non-production branch on demand.
 
 ## Build Gate
 
@@ -105,7 +109,7 @@ free CI workflow before merging deployment-sensitive changes.
 3. Verify the Cloudflare preview deployment.
 4. Merge to `main`.
 5. Confirm the production deployment succeeds.
-6. Record the assigned `pages.dev` URL in this document and the README.
+6. Confirm <https://pr-practice.pages.dev> serves the new deployment.
 
 ## Production Smoke Test
 
@@ -163,4 +167,3 @@ Learner's browser.
 - [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
 - [Cloudflare Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/)
 - [Cloudflare Pages SPA behavior](https://developers.cloudflare.com/pages/configuration/serving-pages/)
-

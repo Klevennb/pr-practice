@@ -167,6 +167,8 @@ The production deployment target is Cloudflare Pages Free using the generated
 `pages.dev` domain. The app is deployed as static assets and does not use Pages
 Functions, Workers, cloud storage, or other paid services.
 
+Production: <https://pr-practice.pages.dev>
+
 Cloudflare builds the project with:
 
 ```bash
