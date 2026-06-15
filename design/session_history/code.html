@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Session History | PR Master</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #020617;
+            color: #dae2fd;
+            font-family: 'Inter', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid #334155;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #4d8eff;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#131b2e",
+                        "outline": "#8c909f",
+                        "on-error": "#690005",
+                        "surface-container-high": "#222a3d",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "background": "#0b1326",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-container": "#4d8eff",
+                        "on-primary-fixed-variant": "#004395",
+                        "secondary-fixed-dim": "#4edea3",
+                        "on-background": "#dae2fd",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed": "#6ffbbe",
+                        "inverse-on-surface": "#283044",
+                        "primary-fixed": "#d8e2ff",
+                        "on-surface": "#dae2fd",
+                        "secondary": "#4edea3",
+                        "on-tertiary-fixed": "#2a1700",
+                        "surface-container-highest": "#2d3449",
+                        "outline-variant": "#424754",
+                        "on-secondary-fixed": "#002113",
+                        "on-tertiary": "#472a00",
+                        "secondary-container": "#00a572",
+                        "inverse-surface": "#dae2fd",
+                        "surface-bright": "#31394d",
+                        "surface-variant": "#2d3449",
+                        "on-primary": "#002e6a",
+                        "on-tertiary-container": "#3e2400",
+                        "tertiary": "#ffb95f",
+                        "surface": "#0b1326",
+                        "surface-container-lowest": "#060e20",
+                        "surface-dim": "#0b1326",
+                        "primary-fixed-dim": "#adc6ff",
+                        "on-secondary-container": "#00311f",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#ca8100",
+                        "on-secondary": "#003824",
+                        "inverse-primary": "#005ac2",
+                        "primary": "#adc6ff",
+                        "surface-tint": "#adc6ff",
+                        "on-primary-container": "#00285d",
+                        "surface-container": "#171f33",
+                        "on-primary-fixed": "#001a42",
+                        "on-secondary-fixed-variant": "#005236",
+                        "tertiary-fixed": "#ffddb8",
+                        "error": "#ffb4ab"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "container-max": "1440px",
+                        "lg": "24px",
+                        "unit": "4px",
+                        "xl": "32px",
+                        "gutter": "20px",
+                        "md": "16px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "code-block": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Inter"],
+                        "status-badge": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "code-block": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "status-badge": ["12px", {"lineHeight": "12px", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex overflow-hidden">
+<!-- SideNavBar (Authority: JSON) -->
+<aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-low border-r border-outline-variant flex flex-col p-md gap-sm z-50">
+<div class="flex flex-col gap-xs mb-lg">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary" style="font-variation-settings: 'FILL' 1;">terminal</span>
+</div>
+<div>
+<h1 class="text-headline-md font-black text-primary leading-tight">PR Master</h1>
+<p class="text-body-sm text-on-surface-variant">Level 42 Architect</p>
+</div>
+</div>
+</div>
+<button class="bg-primary text-on-primary font-bold py-sm px-md rounded-lg flex items-center justify-center gap-sm mb-lg hover:brightness-110 transition-all active:scale-95 duration-150">
+<span class="material-symbols-outlined">add</span>
+<span>Start New Review</span>
+</button>
+<nav class="flex-1 flex flex-col gap-xs">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps uppercase">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">code</span>
+<span class="font-label-caps text-label-caps uppercase">Review Lab</span>
+</a>
+<!-- Active State Hierarchy: This is the Session History page -->
+<a class="flex items-center gap-md px-md py-sm bg-secondary-container text-on-secondary-container rounded-lg font-bold translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-caps text-label-caps uppercase">Session History</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">military_tech</span>
+<span class="font-label-caps text-label-caps uppercase">Leaderboard</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-xs pt-lg border-t border-outline-variant">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps uppercase">Settings</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">contact_support</span>
+<span class="font-label-caps text-label-caps uppercase">Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-60 flex-1 flex flex-col h-screen relative overflow-hidden">
+<!-- Subtle Ambient Background -->
+<div class="absolute inset-0 pointer-events-none opacity-20">
+
+</div>
+<!-- Header -->
+<header class="h-16 px-xl flex items-center justify-between border-b border-outline-variant bg-background/80 backdrop-blur-md sticky top-0 z-10">
+<div>
+<h2 class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Session History</h2>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="bg-surface-container-low border border-outline-variant rounded-lg pl-xl pr-md py-xs text-body-sm w-64 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="Search sessions..." type="text"/>
+</div>
+<button class="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center overflow-hidden">
+<img alt="User avatar and ranking badge" class="w-full h-full object-cover" data-alt="A professional high-resolution avatar of a tech lead with a sleek digital badge overlay, set against a dark architectural background with subtle blue neon lighting, reflecting a modern engineering aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEJ67UazJOgjOTXnoGEGYJpPAdFAfXxsgqD08LFQS9WH-ikkBP-B4pwxK9xuCbeiEW_gwiQl0MmlSDDSMSmM58-kibGjEpzqk99gAwn-ziWgsc51XRhZ8hGOi9yeO7AdiJjqlSK0EXOIONbQvaLOU0bnkSg3vAn9LBGz0u2ToOpzE4Jpnj42aMJ_PiI4Wmrziio60VO_74FgYOrMjQNDlcnO88JICcTMwiSM2GVBfrZ0N0-SKl5Pg9dVBzjW48gdBn5nBw9SX2fl4o"/>
+</div>
+</div>
+</header>
+<!-- Page Content Scrollable -->
+<div class="flex-1 overflow-y-auto p-xl custom-scrollbar relative z-0">
+<!-- Filter Bar -->
+<div class="flex flex-wrap items-center gap-md mb-lg">
+<div class="flex items-center gap-sm bg-surface-container border border-outline-variant p-xs rounded-lg">
+<button class="px-md py-xs bg-primary text-on-primary font-bold rounded-md text-label-caps">ALL</button>
+<button class="px-md py-xs text-on-surface-variant hover:text-on-surface transition-colors font-bold text-label-caps">SAVED</button>
+<button class="px-md py-xs text-on-surface-variant hover:text-on-surface transition-colors font-bold text-label-caps">ARCHIVED</button>
+</div>
+<div class="h-8 w-[1px] bg-outline-variant mx-sm"></div>
+<div class="flex gap-sm">
+<select class="bg-surface-container-low border border-outline-variant rounded-lg px-md py-xs text-label-caps text-on-surface-variant font-bold focus:ring-1 focus:ring-primary outline-none">
+<option>LANGUAGE: ALL</option>
+<option>TS</option>
+<option>JS</option>
+<option>PY</option>
+</select>
+<select class="bg-surface-container-low border border-outline-variant rounded-lg px-md py-xs text-label-caps text-on-surface-variant font-bold focus:ring-1 focus:ring-primary outline-none">
+<option>SORT: RECENT</option>
+<option>SORT: GRADE</option>
+<option>SORT: PROJECT</option>
+</select>
+</div>
+</div>
+<!-- History Table -->
+<div class="glass-panel rounded-xl overflow-hidden shadow-2xl border border-outline-variant">
+<table class="w-full border-collapse text-left">
+<thead>
+<tr class="bg-surface-container-highest/50 border-b border-outline-variant">
+<th class="px-lg py-md text-label-caps font-bold text-primary">PROJECT NAME</th>
+<th class="px-lg py-md text-label-caps font-bold text-primary">LANGUAGE</th>
+<th class="px-lg py-md text-label-caps font-bold text-primary">DATE</th>
+<th class="px-lg py-md text-label-caps font-bold text-primary text-center">GRADE</th>
+<th class="px-lg py-md text-label-caps font-bold text-primary">STATUS</th>
+<th class="px-lg py-md text-label-caps font-bold text-primary text-right">ACTION</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-highest transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors">folder</span>
+<div>
+<div class="text-body-md font-bold text-on-surface">nexus-core-auth</div>
+<div class="text-label-caps text-outline text-[10px]">main-cluster-sync</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-surface-container-highest text-primary font-code-block text-label-caps px-sm py-xs rounded border border-outline-variant">TS</span>
+</td>
+<td class="px-lg py-md text-body-sm text-on-surface-variant">Oct 24, 2023</td>
+<td class="px-lg py-md text-center">
+<span class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-secondary/40 bg-secondary/10 text-secondary font-black text-body-md">A+</span>
+</td>
+<td class="px-lg py-md">
+<span class="bg-secondary/15 text-secondary px-sm py-xs rounded-full text-status-badge font-status-badge border border-secondary/30">SAVED</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="text-primary hover:text-primary-container font-bold text-body-sm underline-offset-4 hover:underline transition-all active:scale-95">View Full Report</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-highest transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors">folder</span>
+<div>
+<div class="text-body-md font-bold text-on-surface">prism-ui-kit</div>
+<div class="text-label-caps text-outline text-[10px]">feat-tokens-v2</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-surface-container-highest text-primary font-code-block text-label-caps px-sm py-xs rounded border border-outline-variant">JS</span>
+</td>
+<td class="px-lg py-md text-body-sm text-on-surface-variant">Oct 22, 2023</td>
+<td class="px-lg py-md text-center">
+<span class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-tertiary/40 bg-tertiary/10 text-tertiary font-black text-body-md">B</span>
+</td>
+<td class="px-lg py-md">
+<span class="bg-surface-container-highest text-on-surface-variant px-sm py-xs rounded-full text-status-badge font-status-badge border border-outline-variant">ARCHIVED</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="text-primary hover:text-primary-container font-bold text-body-sm underline-offset-4 hover:underline transition-all active:scale-95">View Full Report</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-highest transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors">folder</span>
+<div>
+<div class="text-body-md font-bold text-on-surface">data-pipeline-py</div>
+<div class="text-label-caps text-outline text-[10px]">hotfix-buffer-overflow</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-surface-container-highest text-primary font-code-block text-label-caps px-sm py-xs rounded border border-outline-variant">PY</span>
+</td>
+<td class="px-lg py-md text-body-sm text-on-surface-variant">Oct 20, 2023</td>
+<td class="px-lg py-md text-center">
+<span class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-secondary/40 bg-secondary/10 text-secondary font-black text-body-md">A</span>
+</td>
+<td class="px-lg py-md">
+<span class="bg-secondary/15 text-secondary px-sm py-xs rounded-full text-status-badge font-status-badge border border-secondary/30">SAVED</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="text-primary hover:text-primary-container font-bold text-body-sm underline-offset-4 hover:underline transition-all active:scale-95">View Full Report</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-highest transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors">folder</span>
+<div>
+<div class="text-body-md font-bold text-on-surface">atlas-analytics</div>
+<div class="text-label-caps text-outline text-[10px]">refactor-query-engine</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-surface-container-highest text-primary font-code-block text-label-caps px-sm py-xs rounded border border-outline-variant">TS</span>
+</td>
+<td class="px-lg py-md text-body-sm text-on-surface-variant">Oct 18, 2023</td>
+<td class="px-lg py-md text-center">
+<span class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-error/40 bg-error/10 text-error font-black text-body-md">C-</span>
+</td>
+<td class="px-lg py-md">
+<span class="bg-secondary/15 text-secondary px-sm py-xs rounded-full text-status-badge font-status-badge border border-secondary/30">SAVED</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="text-primary hover:text-primary-container font-bold text-body-sm underline-offset-4 hover:underline transition-all active:scale-95">View Full Report</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-highest transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors">folder</span>
+<div>
+<div class="text-body-md font-bold text-on-surface">secure-gate-lib</div>
+<div class="text-label-caps text-outline text-[10px]">vuln-scan-results</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-surface-container-highest text-primary font-code-block text-label-caps px-sm py-xs rounded border border-outline-variant">JS</span>
+</td>
+<td class="px-lg py-md text-body-sm text-on-surface-variant">Oct 15, 2023</td>
+<td class="px-lg py-md text-center">
+<span class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-secondary/40 bg-secondary/10 text-secondary font-black text-body-md">A+</span>
+</td>
+<td class="px-lg py-md">
+<span class="bg-surface-container-highest text-on-surface-variant px-sm py-xs rounded-full text-status-badge font-status-badge border border-outline-variant">ARCHIVED</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="text-primary hover:text-primary-container font-bold text-body-sm underline-offset-4 hover:underline transition-all active:scale-95">View Full Report</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="mt-lg flex items-center justify-between">
+<p class="text-body-sm text-outline">Showing <span class="text-on-surface font-bold">5</span> of <span class="text-on-surface font-bold">128</span> review sessions</p>
+<div class="flex gap-sm">
+<button class="w-10 h-10 border border-outline-variant rounded-lg flex items-center justify-center hover:bg-surface-container-high text-outline transition-colors disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 bg-primary text-on-primary font-bold rounded-lg flex items-center justify-center">1</button>
+<button class="w-10 h-10 border border-outline-variant rounded-lg flex items-center justify-center hover:bg-surface-container-high text-on-surface-variant transition-colors">2</button>
+<button class="w-10 h-10 border border-outline-variant rounded-lg flex items-center justify-center hover:bg-surface-container-high text-on-surface-variant transition-colors">3</button>
+<button class="w-10 h-10 border border-outline-variant rounded-lg flex items-center justify-center hover:bg-surface-container-high text-outline transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sticky Floating Summary Panel -->
+<div class="absolute bottom-lg right-lg w-64 glass-panel p-md rounded-xl shadow-2xl border-primary/20 pointer-events-none">
+<h4 class="text-label-caps font-bold text-primary mb-sm">MONTHLY INSIGHTS</h4>
+<div class="space-y-sm">
+<div class="flex justify-between items-center">
+<span class="text-body-sm text-outline">Total Sessions</span>
+<span class="text-body-md font-bold text-on-surface">42</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-body-sm text-outline">Avg. Grade</span>
+<span class="text-body-md font-bold text-secondary">A-</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden mt-sm">
+<div class="bg-secondary h-full" style="width: 75%;"></div>
+</div>
+<p class="text-[10px] text-outline text-center">Top 5% of Architect Ranking</p>
+</div>
+</div>
+</main>
+<script>
+        // Micro-interaction for row clicks or highlights
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', () => {
+                row.classList.add('scale-[0.995]', 'duration-150');
+                setTimeout(() => row.classList.remove('scale-[0.995]'), 150);
+            });
+        });
+
+        // Search highlight logic simulation
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            document.querySelectorAll('tbody tr').forEach(row => {
+                const text = row.innerText.toLowerCase();
+                if (text.includes(val)) {
+                    row.style.display = '';
+                    row.classList.add('animate-pulse');
+                    setTimeout(() => row.classList.remove('animate-pulse'), 500);
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body></html>

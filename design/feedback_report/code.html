@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PR Master - Session Feedback</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-low": "#131b2e",
+                      "outline": "#8c909f",
+                      "on-error": "#690005",
+                      "surface-container-high": "#222a3d",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "background": "#0b1326",
+                      "on-surface-variant": "#c2c6d6",
+                      "primary-container": "#4d8eff",
+                      "on-primary-fixed-variant": "#004395",
+                      "secondary-fixed-dim": "#4edea3",
+                      "on-background": "#dae2fd",
+                      "on-error-container": "#ffdad6",
+                      "secondary-fixed": "#6ffbbe",
+                      "inverse-on-surface": "#283044",
+                      "primary-fixed": "#d8e2ff",
+                      "on-surface": "#dae2fd",
+                      "secondary": "#4edea3",
+                      "on-tertiary-fixed": "#2a1700",
+                      "surface-container-highest": "#2d3449",
+                      "outline-variant": "#424754",
+                      "on-secondary-fixed": "#002113",
+                      "on-tertiary": "#472a00",
+                      "surface-bright": "#31394d",
+                      "surface-variant": "#2d3449",
+                      "on-primary": "#002e6a",
+                      "on-tertiary-container": "#3e2400",
+                      "tertiary": "#ffb95f",
+                      "surface": "#0b1326",
+                      "surface-container-lowest": "#060e20",
+                      "surface-dim": "#0b1326",
+                      "primary-fixed-dim": "#adc6ff",
+                      "on-secondary-container": "#00311f",
+                      "error-container": "#93000a",
+                      "tertiary-container": "#ca8100",
+                      "on-secondary": "#003824",
+                      "inverse-primary": "#005ac2",
+                      "primary": "#adc6ff",
+                      "surface-tint": "#adc6ff",
+                      "on-primary-container": "#00285d",
+                      "surface-container": "#171f33",
+                      "on-primary-fixed": "#001a42",
+                      "on-secondary-fixed-variant": "#005236",
+                      "tertiary-fixed": "#ffddb8",
+                      "error": "#ffb4ab"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xs": "4px",
+                      "container-max": "1440px",
+                      "lg": "24px",
+                      "unit": "4px",
+                      "xl": "32px",
+                      "gutter": "20px",
+                      "md": "16px",
+                      "sm": "8px"
+              },
+              "fontFamily": {
+                      "code-block": ["JetBrains Mono"],
+                      "headline-lg-mobile": ["Inter"],
+                      "status-badge": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "body-md": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "label-caps": ["JetBrains Mono"],
+                      "headline-lg": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "body-sm": ["Inter"]
+              },
+              "fontSize": {
+                      "code-block": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "status-badge": ["12px", {"lineHeight": "12px", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #020617; /* Background token Level 0 */
+            color: #dae2fd;
+        }
+        .bento-card {
+            background-color: #0F172A; /* Surface Level 1 */
+            border: 1px solid #334155;
+            transition: all 0.2s ease-in-out;
+        }
+        .bento-card:hover {
+            border-color: #3B82F6;
+        }
+        .status-found {
+            background-color: rgba(78, 222, 163, 0.15);
+            color: #4edea3;
+        }
+        .status-missed {
+            background-color: rgba(255, 180, 171, 0.15);
+            color: #ffb4ab;
+        }
+        .diff-add {
+            background-color: rgba(78, 222, 163, 0.05);
+            border-left: 2px solid #4edea3;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b1326;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #424754;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-primary/30">
+<!-- Shell Container -->
+<div class="flex min-h-screen">
+<!-- SideNavBar Predicted Component -->
+<aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-low border-r border-outline-variant flex flex-col p-md gap-sm z-50">
+<div class="mb-xl px-sm">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined" data-icon="military_tech">military_tech</span>
+</div>
+<div>
+<h1 class="text-headline-md font-headline-md font-black text-primary">PR Master</h1>
+<p class="text-label-caps font-label-caps text-on-surface-variant">Level 42 Architect</p>
+</div>
+</div>
+</div>
+<nav class="flex-grow space-y-xs">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-label-caps font-label-caps">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm bg-secondary-container text-on-secondary-container rounded-lg font-bold translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="code" data-weight="fill" style="font-variation-settings: 'FILL' 1;">code</span>
+<span class="text-label-caps font-label-caps">Review Lab</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="text-label-caps font-label-caps">Session History</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="military_tech">military_tech</span>
+<span class="text-label-caps font-label-caps">Leaderboard</span>
+</a>
+</nav>
+<button class="mt-md bg-primary text-on-primary py-sm px-md rounded-lg font-bold text-label-caps flex items-center justify-center gap-sm active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+                Start New Review
+            </button>
+<div class="mt-auto border-t border-outline-variant pt-md space-y-xs">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="text-label-caps font-label-caps">Settings</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="contact_support">contact_support</span>
+<span class="text-label-caps font-label-caps">Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="flex-grow ml-60 p-lg lg:p-xl max-w-7xl mx-auto w-full">
+<!-- Header Section -->
+<header class="mb-xl flex flex-col md:flex-row md:items-end justify-between gap-lg">
+<div>
+<div class="flex items-center gap-sm mb-sm text-primary">
+<span class="material-symbols-outlined" data-icon="task_alt">task_alt</span>
+<span class="text-label-caps font-label-caps">Review Completed</span>
+</div>
+<h2 class="text-display-lg font-display-lg text-on-surface mb-xs">Grade: B+</h2>
+<p class="text-body-lg font-body-lg text-on-surface-variant max-w-2xl">
+                        You found <span class="text-secondary font-bold">4 out of 5</span> critical errors in the production deployment pipeline logic. Great job on the security catch.
+                    </p>
+</div>
+<div class="flex gap-md">
+<button class="px-lg h-12 border border-outline-variant rounded-lg text-label-caps font-bold hover:bg-surface-container-high transition-colors active:scale-95 duration-150">
+                        Save Session
+                    </button>
+<button class="px-lg h-12 bg-primary text-on-primary rounded-lg text-label-caps font-bold hover:brightness-110 shadow-lg shadow-primary/20 transition-all active:scale-95 duration-150">
+                        Next Challenge
+                    </button>
+</div>
+</header>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Summary Stats Card -->
+<div class="lg:col-span-4 bento-card rounded-xl p-lg flex flex-col justify-between">
+<div>
+<h3 class="text-label-caps font-label-caps text-outline mb-md uppercase tracking-widest">Points Earned</h3>
+<div class="flex items-baseline gap-sm">
+<span class="text-display-lg font-display-lg text-tertiary">+1,250</span>
+<span class="text-label-caps font-label-caps text-on-surface-variant">XP</span>
+</div>
+</div>
+<div class="mt-xl pt-xl border-t border-outline-variant">
+<div class="flex justify-between items-end mb-sm">
+<div>
+<p class="text-label-caps font-label-caps text-outline">Rank Progress</p>
+<p class="text-body-md font-bold text-on-surface">Architect Tier II</p>
+</div>
+<p class="text-label-caps font-label-caps text-primary">82% to Level 43</p>
+</div>
+<div class="h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[82%]" style="transition: width 1s ease-out"></div>
+</div>
+</div>
+</div>
+<!-- Visual Accent / Abstract Data Viz (Placeholder) -->
+<div class="lg:col-span-8 bento-card rounded-xl overflow-hidden relative min-h-[240px]">
+
+<div class="relative z-10 p-lg h-full flex flex-col justify-end pointer-events-none">
+<h3 class="text-headline-md font-headline-md text-on-surface">Precision Metrics</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Your review speed was 15% faster than the community average for this PR level.</p>
+</div>
+</div>
+<!-- Error Breakdown List -->
+<div class="lg:col-span-12 flex flex-col gap-md">
+<div class="flex items-center justify-between mb-sm">
+<h3 class="text-headline-md font-headline-md text-on-surface">Error Breakdown</h3>
+<div class="flex gap-md">
+<span class="flex items-center gap-xs text-label-caps font-label-caps text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> 4 Found
+                            </span>
+<span class="flex items-center gap-xs text-label-caps font-label-caps text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-error"></span> 1 Missed
+                            </span>
+</div>
+</div>
+<!-- List Container -->
+<div class="space-y-md">
+<!-- Error Item 1 (Found) -->
+<div class="bento-card rounded-lg overflow-hidden group">
+<div class="flex flex-col md:flex-row">
+<div class="w-full md:w-48 bg-surface-container-lowest p-md flex flex-col justify-center border-b md:border-b-0 md:border-r border-outline-variant">
+<span class="text-label-caps font-label-caps text-outline mb-xs">Line 142</span>
+<span class="text-body-md font-bold text-on-surface">SQL Injection</span>
+<div class="mt-md">
+<span class="px-sm py-xs rounded text-status-badge font-status-badge status-found">FOUND</span>
+</div>
+</div>
+<div class="flex-grow p-md">
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed mb-md">
+                                        The raw string interpolation in the `UserRepository` bypasses the ORM's parameterized query engine. This could allow an attacker to escape the query context via the `user_id` parameter.
+                                    </p>
+<div class="bg-surface-container-lowest rounded p-sm font-code-block text-code-block overflow-x-auto custom-scrollbar">
+<div class="text-outline-variant opacity-50 select-none">142: - query = f"SELECT * FROM users WHERE id = '{uid}'"</div>
+<div class="diff-add text-secondary">142: + query = "SELECT * FROM users WHERE id = %s", (uid,)</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Error Item 2 (Found) -->
+<div class="bento-card rounded-lg overflow-hidden group">
+<div class="flex flex-col md:flex-row">
+<div class="w-full md:w-48 bg-surface-container-lowest p-md flex flex-col justify-center border-b md:border-b-0 md:border-r border-outline-variant">
+<span class="text-label-caps font-label-caps text-outline mb-xs">Line 89</span>
+<span class="text-body-md font-bold text-on-surface">Race Condition</span>
+<div class="mt-md">
+<span class="px-sm py-xs rounded text-status-badge font-status-badge status-found">FOUND</span>
+</div>
+</div>
+<div class="flex-grow p-md">
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
+                                        Concurrent write access to the `session_cache` was not protected by a mutex. You correctly identified that multiple threads could potentially overwrite the same key simultaneously.
+                                    </p>
+</div>
+</div>
+</div>
+<!-- Error Item 3 (Missed) -->
+<div class="bento-card rounded-lg overflow-hidden border-error/50">
+<div class="flex flex-col md:flex-row">
+<div class="w-full md:w-48 bg-error-container/10 p-md flex flex-col justify-center border-b md:border-b-0 md:border-r border-outline-variant">
+<span class="text-label-caps font-label-caps text-error/70 mb-xs">Line 214</span>
+<span class="text-body-md font-bold text-error">Memory Leak</span>
+<div class="mt-md">
+<span class="px-sm py-xs rounded text-status-badge font-status-badge status-missed">MISSED</span>
+</div>
+</div>
+<div class="flex-grow p-md">
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed mb-md">
+                                        The `FileProcessor` context manager fails to close the handle if a `ZlibError` is raised during decompression. This would lead to a steady increase in open file descriptors.
+                                    </p>
+<div class="bg-surface-container-lowest rounded p-sm font-code-block text-code-block border border-error/20">
+<span class="text-on-surface-variant italic">The fix requires wrapping the decompression in a `try...finally` block to ensure `file.close()` is always called.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Error Item 4 (Found) -->
+<div class="bento-card rounded-lg overflow-hidden group">
+<div class="flex flex-col md:flex-row">
+<div class="w-full md:w-48 bg-surface-container-lowest p-md flex flex-col justify-center border-b md:border-b-0 md:border-r border-outline-variant">
+<span class="text-label-caps font-label-caps text-outline mb-xs">Line 45</span>
+<span class="text-body-md font-bold text-on-surface">Deadlock</span>
+<div class="mt-md">
+<span class="px-sm py-xs rounded text-status-badge font-status-badge status-found">FOUND</span>
+</div>
+</div>
+<div class="flex-grow p-md">
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
+                                        Circular dependency between `Logger` and `MetricsCollector` constructors detected. Your recommendation to use lazy-loading for the metrics provider was spot on.
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Recommendations -->
+<div class="lg:col-span-12 mt-lg flex items-center justify-between p-lg bg-surface-container-lowest border border-dashed border-outline-variant rounded-xl">
+<div class="flex items-center gap-md">
+<div class="w-12 h-12 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined" data-icon="lightbulb">lightbulb</span>
+</div>
+<div>
+<p class="text-body-md font-bold text-on-surface">Recommended Study: "Defensive Python Architectures"</p>
+<p class="text-body-sm text-on-surface-variant">Completing this module will earn you a +500 XP bonus and the 'Security Shield' badge.</p>
+</div>
+</div>
+<button class="text-primary font-bold text-label-caps hover:underline">View Module</button>
+</div>
+</div>
+</main>
+</div>
+<!-- Micro-interaction Script -->
+<script>
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-2px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body></html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Review Lab | PR Master</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-low": "#131b2e",
+                      "outline": "#8c909f",
+                      "on-error": "#690005",
+                      "surface-container-high": "#222a3d",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "background": "#0b1326",
+                      "on-surface-variant": "#c2c6d6",
+                      "primary-container": "#4d8eff",
+                      "on-primary-fixed-variant": "#004395",
+                      "secondary-fixed-dim": "#4edea3",
+                      "on-background": "#dae2fd",
+                      "on-error-container": "#ffdad6",
+                      "secondary-fixed": "#6ffbbe",
+                      "inverse-on-surface": "#283044",
+                      "primary-fixed": "#d8e2ff",
+                      "on-surface": "#dae2fd",
+                      "secondary": "#4edea3",
+                      "on-tertiary-fixed": "#2a1700",
+                      "surface-container-highest": "#2d3449",
+                      "outline-variant": "#424754",
+                      "on-secondary-fixed": "#002113",
+                      "on-tertiary": "#472a00",
+                      "secondary-container": "#00a572",
+                      "inverse-surface": "#dae2fd",
+                      "surface-bright": "#31394d",
+                      "surface-variant": "#2d3449",
+                      "on-primary": "#002e6a",
+                      "on-tertiary-container": "#3e2400",
+                      "tertiary": "#ffb95f",
+                      "surface": "#0b1326",
+                      "surface-container-lowest": "#060e20",
+                      "surface-dim": "#0b1326",
+                      "primary-fixed-dim": "#adc6ff",
+                      "on-secondary-container": "#00311f",
+                      "error-container": "#93000a",
+                      "tertiary-container": "#ca8100",
+                      "on-secondary": "#003824",
+                      "inverse-primary": "#005ac2",
+                      "primary": "#adc6ff",
+                      "surface-tint": "#adc6ff",
+                      "on-primary-container": "#00285d",
+                      "surface-container": "#171f33",
+                      "on-primary-fixed": "#001a42",
+                      "on-secondary-fixed-variant": "#005236",
+                      "tertiary-fixed": "#ffddb8",
+                      "error": "#ffb4ab"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xs": "4px",
+                      "container-max": "1440px",
+                      "lg": "24px",
+                      "unit": "4px",
+                      "xl": "32px",
+                      "gutter": "20px",
+                      "md": "16px",
+                      "sm": "8px"
+              },
+              "fontFamily": {
+                      "code-block": ["JetBrains Mono"],
+                      "headline-lg-mobile": ["Inter"],
+                      "status-badge": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "body-md": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "label-caps": ["JetBrains Mono"],
+                      "headline-lg": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "body-sm": ["Inter"]
+              },
+              "fontSize": {
+                      "code-block": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "status-badge": ["12px", {"lineHeight": "12px", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .code-line:hover .line-marker {
+            opacity: 1;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0b1326;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #424754;
+            border-radius: 4px;
+        }
+        .error-marker-glow {
+            box-shadow: 0 0 10px rgba(255, 180, 171, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex overflow-hidden">
+<!-- SideNavBar (Predicted) -->
+<aside class="fixed left-0 top-0 h-full w-60 flex flex-col p-md gap-sm bg-surface-container-low border-r border-outline-variant z-50">
+<div class="flex flex-col gap-xs mb-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">terminal</span>
+<span class="text-headline-md font-headline-md font-black text-primary">PR Master</span>
+</div>
+<span class="text-label-caps font-label-caps text-outline">Level 42 Architect</span>
+</div>
+<nav class="flex-1 flex flex-col gap-sm">
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-label-caps font-label-caps">Dashboard</span>
+</a>
+<a class="flex items-center gap-md p-sm bg-secondary-container text-on-secondary-container rounded-lg font-bold translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="code">code</span>
+<span class="text-label-caps font-label-caps">Review Lab</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="text-label-caps font-label-caps">Session History</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="military_tech">military_tech</span>
+<span class="text-label-caps font-label-caps">Leaderboard</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-sm pt-md border-t border-outline-variant">
+<button class="bg-primary text-on-primary py-sm rounded-lg font-bold text-label-caps hover:brightness-110 transition-all">
+                Start New Review
+            </button>
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="text-label-caps font-label-caps">Settings</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="contact_support">contact_support</span>
+<span class="text-label-caps font-label-caps">Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-60 flex-1 flex h-screen overflow-hidden">
+<!-- File Explorer Sidebar -->
+<div class="w-64 bg-surface-container-lowest border-r border-outline-variant flex flex-col">
+<div class="p-md flex items-center justify-between border-b border-outline-variant">
+<span class="text-label-caps font-label-caps text-outline">Files</span>
+<span class="material-symbols-outlined text-sm text-outline">unfold_more</span>
+</div>
+<div class="flex-1 py-sm">
+<div class="flex items-center gap-sm px-md py-xs bg-surface-container-high text-primary cursor-pointer border-l-2 border-primary">
+<span class="material-symbols-outlined text-md">javascript</span>
+<span class="text-body-sm font-body-sm">auth_service.js</span>
+</div>
+<div class="flex items-center gap-sm px-md py-xs text-on-surface-variant hover:bg-surface-container-low cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-md">javascript</span>
+<span class="text-body-sm font-body-sm">db_utils.js</span>
+</div>
+</div>
+</div>
+<!-- Code Editor Area -->
+<div class="flex-1 flex flex-col bg-surface-dim relative">
+<!-- Tabs -->
+<div class="flex bg-surface-container-lowest border-b border-outline-variant">
+<div class="px-lg py-sm bg-surface-dim border-r border-outline-variant flex items-center gap-md border-t-2 border-primary">
+<span class="text-body-sm font-body-sm">auth_service.js</span>
+<span class="material-symbols-outlined text-xs hover:bg-outline-variant rounded">close</span>
+</div>
+</div>
+<!-- Code Content -->
+<div class="flex-1 overflow-auto custom-scrollbar font-code-block text-code-block p-lg">
+<div class="flex">
+<!-- Line Numbers -->
+<div class="pr-lg text-right text-outline select-none opacity-50 border-r border-outline-variant/30 mr-lg">
+                        1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10<br/>11<br/>12<br/>13<br/>14<br/>15<br/>16<br/>17<br/>18
+                    </div>
+<!-- Editor Text -->
+<div class="flex-1 text-[#e2e8f0]">
+<div class="code-line relative group h-6">
+<span class="text-secondary">async function</span> <span class="text-primary-container">validateUserSession</span>(token) {
+                        </div>
+<div class="code-line relative group h-6">
+                              <span class="text-outline italic">// Check if token exists in session cache</span>
+</div>
+<div class="code-line relative group h-6 bg-error-container/10 border-l-2 border-error error-marker-glow">
+                              <span class="text-secondary">const</span> session = <span class="text-secondary">await</span> db.query(<span class="text-tertiary">`SELECT * FROM sessions WHERE token = '${token}'`</span>);
+                            <div class="line-marker absolute -left-12 top-0 opacity-0 transition-opacity bg-error w-4 h-4 rounded-full flex items-center justify-center cursor-pointer" title="Click to tag security error">
+<span class="material-symbols-outlined text-[10px] text-on-error" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+</div>
+<div class="code-line relative group h-6">
+                              
+                        </div>
+<div class="code-line relative group h-6">
+                              <span class="text-secondary">if</span> (!session || session.length === <span class="text-tertiary-fixed-dim">0</span>) {
+                        </div>
+<div class="code-line relative group h-6">
+                                <span class="text-secondary">return</span> { authenticated: <span class="text-secondary">false</span>, error: <span class="text-tertiary">'Invalid Token'</span> };
+                        </div>
+<div class="code-line relative group h-6">
+                              }
+                        </div>
+<div class="code-line relative group h-6">
+                              
+                        </div>
+<div class="code-line relative group h-6 bg-error-container/10 border-l-2 border-error">
+                              <span class="text-outline italic">// SECURITY HOLE: Returning full user object to client</span>
+</div>
+<div class="code-line relative group h-6 bg-error-container/10 border-l-2 border-error">
+                              <span class="text-secondary">const</span> userData = session[<span class="text-tertiary-fixed-dim">0</span>].user_metadata;
+                        </div>
+<div class="code-line relative group h-6">
+                              <span class="text-secondary">return</span> {
+                        </div>
+<div class="code-line relative group h-6">
+                                authenticated: <span class="text-secondary">true</span>,
+                        </div>
+<div class="code-line relative group h-6 bg-error-container/10 border-l-2 border-error">
+                                user: userData, <span class="text-outline italic">// Includes hashed passwords</span>
+</div>
+<div class="code-line relative group h-6">
+                                lastSeen: <span class="text-secondary">new</span> Date()
+                        </div>
+<div class="code-line relative group h-6">
+                              };
+                        </div>
+<div class="code-line relative group h-6">
+                            }
+                        </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Metadata Sidebar -->
+<div class="w-80 bg-surface-container border-l border-outline-variant flex flex-col">
+<div class="p-md border-b border-outline-variant">
+<span class="text-label-caps font-label-caps text-outline block mb-sm">Review Status</span>
+<div class="flex items-center justify-between mb-sm">
+<span class="text-body-md font-body-md">Progress</span>
+<span class="text-primary font-bold">3/5 Errors Found</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full" style="width: 60%"></div>
+</div>
+</div>
+<div class="flex-1 flex flex-col p-md gap-lg overflow-y-auto custom-scrollbar">
+<!-- Error Filters -->
+<section>
+<span class="text-label-caps font-label-caps text-outline block mb-md">Error Filter</span>
+<div class="flex flex-col gap-sm">
+<label class="flex items-center justify-between group cursor-pointer">
+<span class="text-body-sm font-body-sm group-hover:text-primary transition-colors">Security</span>
+<div class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</label>
+<label class="flex items-center justify-between group cursor-pointer">
+<span class="text-body-sm font-body-sm group-hover:text-primary transition-colors">Logic</span>
+<div class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</label>
+<label class="flex items-center justify-between group cursor-pointer opacity-60 hover:opacity-100 transition-opacity">
+<span class="text-body-sm font-body-sm">Performance</span>
+<div class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</label>
+<label class="flex items-center justify-between group cursor-pointer opacity-60 hover:opacity-100 transition-opacity">
+<span class="text-body-sm font-body-sm">Style</span>
+<div class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</label>
+</div>
+</section>
+<!-- Hints -->
+<section class="mt-lg border-t border-outline-variant pt-lg">
+<div class="flex items-center justify-between mb-md">
+<span class="text-label-caps font-label-caps text-outline">Hints Available</span>
+<div class="bg-secondary-container text-on-secondary-container text-[10px] px-2 py-0.5 rounded-full font-bold">2</div>
+</div>
+<button class="w-full flex items-center justify-center gap-sm border border-outline py-sm rounded-lg hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-sm">lightbulb</span>
+<span class="text-label-caps font-label-caps">Request Hint</span>
+</button>
+<p class="text-[11px] text-outline mt-sm text-center">Using a hint reduces session score by 150 points.</p>
+</section>
+<!-- Visual Accent -->
+<div class="relative overflow-hidden rounded-xl h-24 mt-auto">
+
+<div class="relative z-10 p-md flex flex-col justify-end h-full">
+<span class="text-label-caps font-label-caps text-on-background opacity-80">Lab Environment</span>
+<span class="text-body-sm font-bold text-primary">Isolation Mode Active</span>
+</div>
+</div>
+</div>
+<div class="p-md border-t border-outline-variant bg-surface-container-low">
+<button class="w-full bg-primary text-on-primary py-md rounded-lg font-bold text-label-caps hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20">
+                    Submit Review
+                </button>
+</div>
+</div>
+</main>
+<!-- Interactive Micro-Interactions -->
+<script>
+        document.querySelectorAll('.line-marker').forEach(marker => {
+            marker.addEventListener('click', (e) => {
+                e.stopPropagation();
+                marker.parentElement.classList.remove('bg-error-container/10');
+                marker.parentElement.classList.add('bg-secondary-container/20', 'border-secondary');
+                marker.innerHTML = '<span class="material-symbols-outlined text-[10px] text-on-secondary-container" style="font-variation-settings: \'FILL\' 1;">check</span>';
+                marker.style.opacity = '1';
+                marker.classList.remove('bg-error');
+                marker.classList.add('bg-secondary');
+                
+                // Alert simulation
+                console.log("Bug reported and validated.");
+            });
+        });
+    </script>
+</body></html>
