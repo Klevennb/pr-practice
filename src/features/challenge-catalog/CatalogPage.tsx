@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Badge, Button, Card, PageHeader } from "../../components/ui";
+import { Badge, Button, Card, EmptyState, PageHeader } from "../../components/ui";
 import { challenges, technologies } from "../../content/challenges";
 import { issueCategories } from "../../domain/types";
 
@@ -50,38 +50,45 @@ export function CatalogPage() {
           />
           <Filter value={category} onChange={setCategory} options={["All", ...issueCategories]} />
         </Card>
-        <div className="grid gap-5 xl:grid-cols-2">
-          {filtered.map((challenge) => (
-            <Card key={`${challenge.id}@${challenge.version}`} className="flex flex-col p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <Badge tone="primary">{challenge.difficulty}</Badge>
-                  <h2 className="mt-3 text-xl font-bold">{challenge.title}</h2>
-                  <p className="mt-2 text-sm leading-6 text-muted">{challenge.summary}</p>
+        {filtered.length === 0 ? (
+          <EmptyState
+            title="No matching challenges"
+            body="Try another technology, difficulty, category, or search term."
+          />
+        ) : (
+          <div className="grid gap-5 xl:grid-cols-2">
+            {filtered.map((challenge) => (
+              <Card key={`${challenge.id}@${challenge.version}`} className="flex flex-col p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <Badge tone="primary">{challenge.difficulty}</Badge>
+                    <h2 className="mt-3 text-xl font-bold">{challenge.title}</h2>
+                    <p className="mt-2 text-sm leading-6 text-muted">{challenge.summary}</p>
+                  </div>
+                  <span className="font-mono text-xs text-muted">v{challenge.version}</span>
                 </div>
-                <span className="font-mono text-xs text-muted">v{challenge.version}</span>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {challenge.technologies.map((item) => (
-                  <Badge key={item}>{item}</Badge>
-                ))}
-                {[...new Set(challenge.knownIssues.map((issue) => issue.category))].map((item) => (
-                  <Badge key={item} tone="success">
-                    {item}
-                  </Badge>
-                ))}
-              </div>
-              <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
-                <span className="text-xs text-muted">
-                  {challenge.files.length} files changed
-                </span>
-                <Link to={`/challenges/${challenge.id}/setup`}>
-                  <Button>Configure</Button>
-                </Link>
-              </div>
-            </Card>
-          ))}
-        </div>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {challenge.technologies.map((item) => (
+                    <Badge key={item}>{item}</Badge>
+                  ))}
+                  {[...new Set(challenge.knownIssues.map((issue) => issue.category))].map((item) => (
+                    <Badge key={item} tone="success">
+                      {item}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
+                  <span className="text-xs text-muted">
+                    {challenge.files.length} files changed
+                  </span>
+                  <Link to={`/challenges/${challenge.id}/setup`}>
+                    <Button>Configure</Button>
+                  </Link>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );

@@ -408,6 +408,601 @@ export function useActivity(refresh) {
         ]
       }
     ]
+  },
+  {
+    id: "webhook-idempotency",
+    version: 1,
+    title: "Webhook idempotency",
+    summary: "Review a payment webhook handler changed to record provider events.",
+    difficulty: "Intermediate",
+    technologies: ["TypeScript", "Node.js"],
+    pullRequest: {
+      repository: "billing-api",
+      branch: "feat/payment-webhooks",
+      description: "Persist incoming payment provider events and mark invoices paid."
+    },
+    files: [
+      {
+        path: "src/webhooks/payments.ts",
+        language: "typescript",
+        before: `export async function paymentWebhook(req, res) {
+  const event = verifyPaymentProvider(req);
+  if (event.type === "invoice.paid") {
+    await markInvoicePaid(event.invoiceId);
+  }
+  res.status(204).end();
+}`,
+        after: `export async function paymentWebhook(req, res) {
+  const event = req.body;
+  if (event.type === "invoice.paid") {
+    await markInvoicePaid(event.invoiceId);
+    await db.paymentEvents.create({ data: event });
+  }
+  res.status(204).end();
+}`,
+        changedLines: [2, 5]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "webhook-signature-bypass",
+        filePath: "src/webhooks/payments.ts",
+        startLine: 2,
+        endLine: 2,
+        category: "Security",
+        title: "Webhook signature verification was removed",
+        explanation:
+          "The handler now trusts the request body directly. Anyone who can reach the endpoint can forge a paid invoice event.",
+        expectedCorrection:
+          "Verify the provider signature and parse the event from the verified payload before acting on it.",
+        hints: [
+          "Look at how the event is constructed.",
+          "Inspect line 2 of the webhook handler.",
+          "This is a Security issue."
+        ]
+      },
+      {
+        id: "webhook-duplicate-processing",
+        filePath: "src/webhooks/payments.ts",
+        startLine: 3,
+        endLine: 5,
+        category: "Reliability",
+        title: "Duplicate webhook delivery is not idempotent",
+        explanation:
+          "Payment providers retry events. This handler marks invoices paid before recording a processed event and does not guard against duplicate event IDs.",
+        expectedCorrection:
+          "Store the provider event ID with a unique constraint and process the invoice update in the same idempotent transaction.",
+        hints: [
+          "Payment webhooks are commonly delivered more than once.",
+          "Inspect the order of the invoice update and event insert.",
+          "This is a Reliability issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "graphql-order-resolver",
+    version: 1,
+    title: "GraphQL order resolver",
+    summary: "Review a GraphQL resolver optimized to reuse an order lookup.",
+    difficulty: "Intermediate",
+    technologies: ["TypeScript", "Node.js", "GraphQL"],
+    pullRequest: {
+      repository: "orders-graphql",
+      branch: "perf/order-resolver",
+      description: "Reuse the order service in GraphQL to reduce resolver code."
+    },
+    files: [
+      {
+        path: "src/resolvers/order.ts",
+        language: "typescript",
+        before: `export const order = async (_, { id }, ctx) => {
+  return ctx.orders.findForUser({ id, userId: ctx.user.id });
+};`,
+        after: `export const order = async (_, { id }, ctx) => {
+  return ctx.orders.findById(id);
+};`,
+        changedLines: [2]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "order-auth-bypass",
+        filePath: "src/resolvers/order.ts",
+        startLine: 2,
+        endLine: 2,
+        category: "Security",
+        title: "Resolver no longer scopes orders to the current user",
+        explanation:
+          "The resolver now fetches by ID only, so a user can request another customer's order if they know or guess the identifier.",
+        expectedCorrection:
+          "Keep the user-scoped lookup or enforce authorization after loading the order.",
+        hints: [
+          "Compare the resolver predicate before and after the change.",
+          "Inspect the lookup on line 2.",
+          "This is a Security issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "soft-delete-migration",
+    version: 1,
+    title: "Soft delete migration",
+    summary: "Review a database migration that introduces soft deletion for projects.",
+    difficulty: "Advanced",
+    technologies: ["SQL"],
+    pullRequest: {
+      repository: "workspace-db",
+      branch: "feat/project-soft-delete",
+      description: "Add deleted_at to projects and keep project slugs unique."
+    },
+    files: [
+      {
+        path: "migrations/202606151200_add_project_soft_delete.sql",
+        language: "sql",
+        before: `ALTER TABLE projects
+  ADD COLUMN archived_at timestamptz;`,
+        after: `ALTER TABLE projects
+  ADD COLUMN deleted_at timestamptz NOT NULL DEFAULT now();
+
+CREATE UNIQUE INDEX projects_slug_idx
+  ON projects (workspace_id, slug);`,
+        changedLines: [2, 4, 5]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "soft-delete-backfills-existing-projects",
+        filePath: "migrations/202606151200_add_project_soft_delete.sql",
+        startLine: 1,
+        endLine: 2,
+        category: "Correctness",
+        title: "Existing projects are immediately marked deleted",
+        explanation:
+          "Adding deleted_at as NOT NULL DEFAULT now() gives every existing project a deletion timestamp.",
+        expectedCorrection:
+          "Add deleted_at as nullable and leave existing active rows null.",
+        hints: [
+          "Look at the default value for the new soft-delete column.",
+          "Inspect line 2 of the migration.",
+          "This is a Correctness issue."
+        ]
+      },
+      {
+        id: "soft-delete-unique-index-blocks-reuse",
+        filePath: "migrations/202606151200_add_project_soft_delete.sql",
+        startLine: 4,
+        endLine: 5,
+        category: "Maintainability",
+        title: "Uniqueness does not account for soft deletion",
+        explanation:
+          "The unique index still applies to deleted rows, so slugs cannot be reused after a project is soft-deleted.",
+        expectedCorrection:
+          "Use a partial unique index for rows where deleted_at is null, if slug reuse is intended.",
+        hints: [
+          "Look at the new uniqueness rule.",
+          "Inspect the index predicate, or lack of one.",
+          "This is a Maintainability issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "dynamodb-session-cleanup",
+    version: 1,
+    title: "DynamoDB session cleanup",
+    summary: "Review a session cleanup job moved from TTL to application code.",
+    difficulty: "Advanced",
+    technologies: ["TypeScript", "Node.js", "DynamoDB"],
+    pullRequest: {
+      repository: "auth-jobs",
+      branch: "feat/session-cleanup",
+      description: "Delete expired sessions during a scheduled cleanup job."
+    },
+    files: [
+      {
+        path: "src/jobs/deleteExpiredSessions.ts",
+        language: "typescript",
+        before: `export async function deleteExpiredSessions(now: number) {
+  await dynamo.updateTimeToLive({
+    TableName: "sessions",
+    TimeToLiveSpecification: { AttributeName: "expiresAt", Enabled: true }
+  });
+}`,
+        after: `export async function deleteExpiredSessions(now: number) {
+  const expired = await dynamo.scan({
+    TableName: "sessions",
+    FilterExpression: "expiresAt < :now",
+    ExpressionAttributeValues: { ":now": now }
+  });
+  await Promise.all(expired.Items.map((item) => deleteSession(item.id)));
+}`,
+        changedLines: [2, 3, 4, 5, 6, 7]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "session-cleanup-full-table-scan",
+        filePath: "src/jobs/deleteExpiredSessions.ts",
+        startLine: 2,
+        endLine: 6,
+        category: "Performance",
+        title: "Cleanup scans the entire sessions table",
+        explanation:
+          "A scheduled scan reads every session just to find expired rows, which becomes expensive and slow as the table grows.",
+        expectedCorrection:
+          "Use DynamoDB TTL for expiration or query a purpose-built expiry index in bounded pages.",
+        hints: [
+          "Look at how expired sessions are discovered.",
+          "Inspect the DynamoDB operation on lines 2 through 6.",
+          "This is a Performance issue."
+        ]
+      },
+      {
+        id: "session-cleanup-unbounded-parallel-delete",
+        filePath: "src/jobs/deleteExpiredSessions.ts",
+        startLine: 7,
+        endLine: 7,
+        category: "Reliability",
+        title: "Deletes are launched with unbounded concurrency",
+        explanation:
+          "Promise.all over every expired item can exceed DynamoDB or downstream limits during a large cleanup run.",
+        expectedCorrection:
+          "Process deletions in bounded batches with retry and backoff, or let DynamoDB TTL delete asynchronously.",
+        hints: [
+          "Look at how many delete calls can run at once.",
+          "Inspect line 7.",
+          "This is a Reliability issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "nextjs-account-cache",
+    version: 1,
+    title: "Next.js account cache",
+    summary: "Review a Next.js account page changed to reduce database reads.",
+    difficulty: "Intermediate",
+    technologies: ["TypeScript", "React", "Next.js"],
+    pullRequest: {
+      repository: "account-web",
+      branch: "perf/account-cache",
+      description: "Cache account lookups on the server-rendered account page."
+    },
+    files: [
+      {
+        path: "app/account/page.tsx",
+        language: "typescript",
+        before: `export const dynamic = "force-dynamic";
+
+export default async function AccountPage() {
+  const account = await getAccountForSession();
+  return <AccountPanel account={account} />;
+}`,
+        after: `export const revalidate = 300;
+
+export default async function AccountPage() {
+  const account = await getAccountForSession();
+  return <AccountPanel account={account} />;
+}`,
+        changedLines: [1]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "personal-account-page-cache",
+        filePath: "app/account/page.tsx",
+        startLine: 1,
+        endLine: 1,
+        category: "Security",
+        title: "Personal account page can be cached across sessions",
+        explanation:
+          "The route renders session-specific account data but now opts into static revalidation. A personalized response can be cached and served to the wrong user.",
+        expectedCorrection:
+          "Keep the route dynamic or move only non-personalized data behind cacheable fetches.",
+        hints: [
+          "Look at the route-level rendering mode.",
+          "Inspect the changed export at the top of the page.",
+          "This is a Security issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "feature-flag-rollout",
+    version: 1,
+    title: "Feature flag rollout",
+    summary: "Review a rollout helper added for a new recommendations service.",
+    difficulty: "Beginner",
+    technologies: ["TypeScript", "Node.js"],
+    pullRequest: {
+      repository: "recommendations-api",
+      branch: "feat/model-rollout",
+      description: "Route a percentage of traffic to the new recommendation model."
+    },
+    files: [
+      {
+        path: "src/rollout.ts",
+        language: "typescript",
+        before: `export function useNewModel(userId: string) {
+  return false;
+}`,
+        after: `export function useNewModel(userId: string) {
+  return Math.random() < 0.1;
+}`,
+        changedLines: [2]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "random-rollout-flaps",
+        filePath: "src/rollout.ts",
+        startLine: 2,
+        endLine: 2,
+        category: "Reliability",
+        title: "Rollout assignment changes on every request",
+        explanation:
+          "Math.random creates a fresh assignment for each call, so the same user can bounce between models across requests.",
+        expectedCorrection:
+          "Use a stable hash of userId and a configurable rollout percentage.",
+        hints: [
+          "Look at how users are assigned to the rollout.",
+          "Inspect line 2.",
+          "This is a Reliability issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "password-reset-logging",
+    version: 1,
+    title: "Password reset logging",
+    summary: "Review observability added to a password reset flow.",
+    difficulty: "Beginner",
+    technologies: ["TypeScript", "Node.js"],
+    pullRequest: {
+      repository: "identity-api",
+      branch: "chore/reset-debug-logs",
+      description: "Add debug logging around reset token generation."
+    },
+    files: [
+      {
+        path: "src/passwordReset.ts",
+        language: "typescript",
+        before: `export async function sendReset(email: string) {
+  const token = await createResetToken(email);
+  await mailer.send(email, resetUrl(token));
+}`,
+        after: `export async function sendReset(email: string) {
+  const token = await createResetToken(email);
+  logger.info({ email, token }, "created password reset token");
+  await mailer.send(email, resetUrl(token));
+}`,
+        changedLines: [3]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "reset-token-in-logs",
+        filePath: "src/passwordReset.ts",
+        startLine: 3,
+        endLine: 3,
+        category: "Security",
+        title: "Password reset token is written to logs",
+        explanation:
+          "Reset tokens are bearer credentials. Logging them exposes account takeover paths to anyone with log access.",
+        expectedCorrection:
+          "Remove the token from logs and log only non-sensitive correlation data.",
+        hints: [
+          "Look at the new observability statement.",
+          "Inspect line 3.",
+          "This is a Security issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "invoice-rounding",
+    version: 1,
+    title: "Invoice rounding",
+    summary: "Review a pricing helper changed to simplify invoice totals.",
+    difficulty: "Beginner",
+    technologies: ["TypeScript"],
+    pullRequest: {
+      repository: "billing-core",
+      branch: "refactor/invoice-total",
+      description: "Simplify cents-to-dollars conversion for invoice display."
+    },
+    files: [
+      {
+        path: "src/invoices/total.ts",
+        language: "typescript",
+        before: `export function invoiceTotalCents(lines: Array<{ cents: number }>) {
+  return lines.reduce((sum, line) => sum + line.cents, 0);
+}`,
+        after: `export function invoiceTotalCents(lines: Array<{ cents: number }>) {
+  const dollars = lines.reduce((sum, line) => sum + line.cents / 100, 0);
+  return Math.round(dollars) * 100;
+}`,
+        changedLines: [2, 3]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "invoice-total-rounds-away-cents",
+        filePath: "src/invoices/total.ts",
+        startLine: 2,
+        endLine: 3,
+        category: "Correctness",
+        title: "Invoice total rounds away cents",
+        explanation:
+          "The helper now converts to dollars, rounds to the nearest whole dollar, and converts back to cents, changing valid invoice totals.",
+        expectedCorrection:
+          "Keep calculations in integer cents and format dollars only at the presentation boundary.",
+        hints: [
+          "Look at the unit used for the calculation.",
+          "Inspect the conversion and rounding on lines 2 and 3.",
+          "This is a Correctness issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "image-gallery-preload",
+    version: 1,
+    title: "Image gallery preload",
+    summary: "Review a gallery component changed to improve image loading.",
+    difficulty: "Intermediate",
+    technologies: ["TypeScript", "React"],
+    pullRequest: {
+      repository: "marketing-site",
+      branch: "perf/gallery-preload",
+      description: "Preload gallery images so scrolling feels smoother."
+    },
+    files: [
+      {
+        path: "src/Gallery.tsx",
+        language: "typescript",
+        before: `export function Gallery({ images }) {
+  return images.map((image) => (
+    <img key={image.id} src={image.url} alt={image.alt} loading="lazy" />
+  ));
+}`,
+        after: `export function Gallery({ images }) {
+  images.forEach((image) => {
+    new Image().src = image.url;
+  });
+  return images.map((image) => (
+    <img key={image.id} src={image.url} alt={image.alt} />
+  ));
+}`,
+        changedLines: [2, 3, 4, 6]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "gallery-eager-loads-all-images",
+        filePath: "src/Gallery.tsx",
+        startLine: 2,
+        endLine: 6,
+        category: "Performance",
+        title: "Gallery eagerly downloads every image",
+        explanation:
+          "The component now preloads all images and removes lazy loading, increasing initial page weight for large galleries.",
+        expectedCorrection:
+          "Keep lazy loading and preload only the first visible or high-priority image when there is evidence it helps.",
+        hints: [
+          "Look at the loading behavior before rendering.",
+          "Inspect the new Image loop and img attributes.",
+          "This is a Performance issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "api-timeout-removal",
+    version: 1,
+    title: "API timeout removal",
+    summary: "Review a client helper changed to simplify request cancellation.",
+    difficulty: "Intermediate",
+    technologies: ["TypeScript", "React"],
+    pullRequest: {
+      repository: "support-console",
+      branch: "refactor/api-client",
+      description: "Remove custom abort wiring from the API client."
+    },
+    files: [
+      {
+        path: "src/apiClient.ts",
+        language: "typescript",
+        before: `export async function getTicket(id: string) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    return await fetch(\`/api/tickets/\${id}\`, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}`,
+        after: `export async function getTicket(id: string) {
+  return fetch(\`/api/tickets/\${id}\`);
+}`,
+        changedLines: [2]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "ticket-request-never-times-out",
+        filePath: "src/apiClient.ts",
+        startLine: 2,
+        endLine: 2,
+        category: "Reliability",
+        title: "Ticket request no longer has a timeout",
+        explanation:
+          "A hung request can now keep the UI waiting indefinitely because the abort timeout was removed.",
+        expectedCorrection:
+          "Keep a timeout or accept an AbortSignal from the caller and enforce cancellation consistently.",
+        hints: [
+          "Compare the request cancellation behavior before and after the refactor.",
+          "Inspect the simplified fetch call.",
+          "This is a Reliability issue."
+        ]
+      }
+    ]
+  },
+  {
+    id: "analytics-consent",
+    version: 1,
+    title: "Analytics consent",
+    summary: "Review an analytics hook added to track sign-up funnel events.",
+    difficulty: "Intermediate",
+    technologies: ["TypeScript", "React"],
+    pullRequest: {
+      repository: "growth-web",
+      branch: "feat/signup-analytics",
+      description: "Track sign-up funnel events for conversion analysis."
+    },
+    files: [
+      {
+        path: "src/useSignupAnalytics.ts",
+        language: "typescript",
+        before: `export function useSignupAnalytics(consent: boolean) {
+  return {
+    trackStep(step: string) {
+      if (consent) analytics.track("signup_step", { step });
+    }
+  };
+}`,
+        after: `export function useSignupAnalytics(consent: boolean, email: string) {
+  return {
+    trackStep(step: string) {
+      analytics.track("signup_step", { step, email });
+    }
+  };
+}`,
+        changedLines: [1, 4]
+      }
+    ],
+    knownIssues: [
+      {
+        id: "analytics-ignores-consent",
+        filePath: "src/useSignupAnalytics.ts",
+        startLine: 3,
+        endLine: 4,
+        category: "Security",
+        title: "Analytics event ignores consent and sends email",
+        explanation:
+          "The hook now sends analytics even when consent is false and includes a direct personal identifier in the payload.",
+        expectedCorrection:
+          "Respect consent before tracking and avoid sending raw email addresses to analytics.",
+        hints: [
+          "Look at the condition around analytics tracking.",
+          "Inspect the payload sent on line 4.",
+          "This is a Security issue."
+        ]
+      }
+    ]
   }
 ];
 
